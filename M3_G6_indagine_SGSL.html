@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>M3 G6 – Indagine sul Sistema di Gestione</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',sans-serif;background:linear-gradient(135deg,#0a1628,#0d2137,#0f3460);min-height:100vh;overflow:hidden;display:flex;justify-content:center;align-items:center}
+.container{background:#fff;width:800px;height:550px;display:flex;flex-direction:column;border-radius:10px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.header{background:linear-gradient(135deg,#0a1628,#0f3460);color:#fff;padding:11px 18px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+.header h1{font-size:15px;font-weight:700}.header p{font-size:11px;opacity:.8;margin-top:1px}
+button{padding:7px 13px;border:none;border-radius:6px;cursor:pointer;font-size:12px;font-weight:600;transition:all .2s}
+.btn-white{background:#fff;color:#0f3460}.btn-white:hover{background:#e8eaf6}
+.btn-outline{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.4)}.btn-outline:hover{background:rgba(255,255,255,.25)}
+.btn-group{display:flex;gap:8px}
+.content{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.hidden{display:none!important}
+
+.instr{padding:18px 24px;overflow-y:auto;flex:1}
+.instr h2{color:#0f3460;font-size:16px;margin-bottom:10px}
+.instr p,.instr li{font-size:13px;line-height:1.6;color:#444;margin-bottom:5px}
+.instr ul{margin-left:18px;margin-bottom:10px}
+.note-box{background:#e8eaf6;border-left:4px solid #0f3460;border-radius:7px;padding:10px 13px;font-size:12px;color:#0f3460;margin:8px 0;line-height:1.5}
+.start-btn{background:linear-gradient(135deg,#0a1628,#0f3460);color:#fff;padding:11px 32px;font-size:14px;border-radius:8px;display:block;margin:14px auto 0}
+.start-btn:hover{transform:translateY(-2px)}
+
+.game-wrap{flex:1;display:flex;flex-direction:column;overflow:hidden;padding:12px 16px;gap:9px}
+.inv-hdr{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.inv-badge{background:#0f3460;color:#fff;border-radius:20px;padding:3px 12px;font-size:11px;font-weight:700}
+.inv-title{font-size:13px;font-weight:700;color:#0f3460}
+.score-r{margin-left:auto;font-size:12px;color:#666}
+
+.case-file{background:#f9f9fb;border:1px solid #e0e0e0;border-radius:8px;padding:11px 14px;font-size:12px;color:#333;line-height:1.6;flex-shrink:0;overflow-y:auto;max-height:140px}
+.case-file .cf-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#0f3460;margin-bottom:5px}
+.case-file .cf-fact{display:flex;gap:6px;margin-bottom:3px}
+.case-file .cf-bullet{color:#c62828;font-weight:700;flex-shrink:0}
+
+.inv-q{font-size:13px;font-weight:700;color:#0f3460;flex-shrink:0}
+.inv-opts{display:flex;flex-direction:column;gap:6px;flex-shrink:0}
+.iopt{padding:9px 14px;border:2px solid #c5cae9;border-radius:8px;cursor:pointer;background:#fff;font-size:12px;color:#333;text-align:left;transition:all .2s;line-height:1.4}
+.iopt:hover:not(.disabled){border-color:#0f3460;background:#e8eaf6;transform:translateX(3px)}
+.iopt.correct{background:#e8f5e9;border-color:#2e7d32;color:#1b5e20;font-weight:600}
+.iopt.wrong{background:#ffebee;border-color:#c62828;color:#7f0000}
+.iopt.reveal{background:#e8f5e9;border-color:#2e7d32;color:#1b5e20}
+.iopt.disabled{cursor:not-allowed}
+.fb-inv{background:#e3f2fd;border-left:4px solid #1565c0;border-radius:8px;padding:11px 13px;font-size:12px;line-height:1.6;color:#0d47a1;display:none;flex-shrink:0}
+.fb-inv.show{display:block;animation:si .3s ease}
+@keyframes si{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+.next-inv{align-self:center;background:linear-gradient(135deg,#0a1628,#0f3460);color:#fff;padding:9px 22px;font-size:13px;border-radius:7px;display:none;flex-shrink:0}
+.next-inv.show{display:block}
+
+.fb-page{flex:1;display:flex;align-items:center;justify-content:center;padding:20px}
+.fb-box{text-align:center;max-width:520px}
+.fb-icon{font-size:55px;margin-bottom:12px}
+.fb-box h2{font-size:22px;font-weight:700;color:#0f3460;margin-bottom:8px}
+.fb-box p{font-size:13px;color:#555;line-height:1.6;margin-bottom:15px}
+.fb-score{background:#e8eaf6;border-radius:10px;padding:10px 20px;font-size:15px;font-weight:700;color:#0f3460;margin-bottom:15px;display:inline-block}
+.fb-btns{display:flex;gap:10px;justify-content:center}
+.btn-prim{background:linear-gradient(135deg,#0a1628,#0f3460);color:#fff;padding:10px 24px;font-size:13px;border-radius:8px}
+.btn-sec{background:#78909c;color:#fff;padding:10px 24px;font-size:13px;border-radius:8px}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div>
+      <h1>Indagine sul Sistema di Gestione – Cosa è Mancato?</h1>
+      <p>Modulo 3 DL · Sezioni 6.1–6.3 – Modelli Art. 30, ISO 45001, Best Practice</p>
+    </div>
+    <div class="btn-group">
+      <button class="btn-outline" onclick="resetGame()">🔄 Ricomincia</button>
+      <button class="btn-white" onclick="window.close()">✕ Esci</button>
+    </div>
+  </div>
+  <div class="content">
+    <div id="instrPage" class="instr">
+      <h2>🎯 Obiettivo</h2>
+      <p>Un caso aziendale reale viene presentato in più capitoli sequenziali: i fatti, l'evento critico, l'analisi delle cause e le azioni correttive. Per ogni domanda devi identificare il gap nel sistema di gestione o la misura correttiva più efficace.</p>
+      <div class="note-box">📌 I Modelli Organizzativi ex Art. 30 D.Lgs. 81/08 e ISO 45001 condividono lo stesso principio: non è sufficiente avere le procedure scritte — il sistema deve essere attuato, verificato e migliorato continuamente (ciclo PDCA). Un SGSL "sulla carta" non produce esonero dalla responsabilità penale.</div>
+      <ul>
+        <li>Caso unico articolato in 5 domande progressive</li>
+        <li>Ogni domanda si basa sulle informazioni accumulate nelle precedenti</li>
+        <li>Le opzioni sono formulate senza segnali che rivelano la risposta corretta</li>
+      </ul>
+      <button class="start-btn" onclick="startGame()">▶ Apri il Fascicolo</button>
+    </div>
+
+    <div id="gamePage" class="game-wrap hidden">
+      <div class="inv-hdr">
+        <span class="inv-badge" id="invBadge">Capitolo 1/5</span>
+        <span class="inv-title" id="invTitle"></span>
+        <span class="score-r">Corrette: <b id="invScore">0</b>/5</span>
+      </div>
+      <div class="case-file" id="caseFile"></div>
+      <div class="inv-q" id="invQ"></div>
+      <div class="inv-opts" id="invOpts"></div>
+      <div class="fb-inv" id="fbInv"></div>
+      <button class="next-inv" id="nextInv" onclick="nextChap()">Capitolo Successivo →</button>
+    </div>
+
+    <div id="fbPage" class="fb-page hidden">
+      <div class="fb-box">
+        <div class="fb-icon">🔎</div>
+        <h2>Indagine Conclusa</h2>
+        <p>Un SGSL efficace non si misura dalla quantità di documenti prodotti ma dalla qualità dell'implementazione e dalla capacità di apprendimento dagli eventi. ISO 45001 e il Modello Art. 30 richiedono entrambi che il sistema sia attuato, monitorato e migliorato — non solo certificato.</p>
+        <div class="fb-score" id="fbScore">–</div>
+        <div class="fb-btns">
+          <button class="btn-prim" onclick="resetGame()">🔄 Rigioca</button>
+          <button class="btn-sec" onclick="window.close()">Esci</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const CASE_INTRO=`<div class="cf-label">📁 Fascicolo – Azienda Manifatturiera, 180 dipendenti, certificata ISO 45001 dal 2021</div>`;
+
+const CHAPTERS=[
+  {
+    title:"I Fatti – Evento del 14 marzo",
+    facts:[
+      "Un manutentore esperto viene investito da un carrello elevatore in un corridoio interno mentre eseguiva una riparazione su un quadro elettrico.",
+      "Il lavoratore non indossava il gilet alta visibilità previsto dalla procedura per lavori in area circolazione.",
+      "Il carrellista non ha azionato l'avvisatore acustico all'ingresso della zona.",
+      "L'azienda è certificata ISO 45001 e dispone di un Modello Organizzativo ex Art. 30."
+    ],
+    q:"Quale prima lettura sistemica dell'evento è più corretta?",
+    correct:2,
+    opts:[
+      "L'infortunio è attribuibile principalmente alla negligenza individuale dei due lavoratori coinvolti.",
+      "La certificazione ISO 45001 non era reale poiché un sistema certificato non può produrre questo tipo di evento.",
+      "L'evento segnala che procedure esistenti non venivano applicate nella pratica, indicando un problema di implementazione del sistema, non di assenza di regole."
+    ],
+    fb:"ISO 45001 e Art. 30 richiedono che le procedure siano attuate, monitorate e che le non conformità vengano rilevate e corrette. Un evento come questo indica che il ciclo PDCA si era interrotto nella fase Check: le procedure esistevano ma non venivano rispettate."
+  },
+  {
+    title:"L'Analisi delle Cause – Cosa ha prodotto il sistema",
+    facts:[
+      "Dall'indagine emerge che le vie promiscue erano presenti in 4 aree dell'azienda.",
+      "Nessun sopralluogo era stato effettuato nelle ultime 6 settimane nelle aree a traffico misto.",
+      "I gilet alta visibilità erano disponibili ma non obbligatoriamente indossati nella pratica: era considerato 'buon senso' usarli.",
+      "L'avvisatore acustico del carrello era difettoso da 3 settimane ma non era stato segnalato formalmente.",
+      "Il registro manutenzioni del carrello mostrava l'ultima verifica 4 mesi prima."
+    ],
+    q:"Quale elemento del SGSL risulta più carente alla luce dei fatti emersi?",
+    correct:1,
+    opts:[
+      "Formazione: i lavoratori non conoscevano le procedure sulle vie promiscue.",
+      "Monitoraggio e controllo: i sopralluoghi non avvenivano con frequenza prevista e non conformità non venivano segnalate.",
+      "Audit esterno: l'ente certificatore non aveva rilevato le criticità nell'ultimo audit."
+    ],
+    fb:"La catena causale mostra un fallimento sistemico del controllo operativo: nessun sopralluogo per 6 settimane, un DPI 'raccomandato' invece che 'obbligatorio' nella pratica, un guasto non segnalato da 3 settimane. Questo indica che il sistema di monitoraggio (clausola 9.1 ISO 45001) non funzionava come progettato. La documentazione e la formazione erano presenti — il problema era nell'esecuzione e nel controllo."
+  },
+  {
+    title:"Il Modello Organizzativo – Responsabilità e Esonero",
+    facts:[
+      "L'azienda ha un Modello Organizzativo ex Art. 30 D.Lgs. 81/08 adottato nel 2020.",
+      "Il Modello prevedeva sopralluoghi mensili nelle aree a rischio e segnalazione obbligatoria dei guasti entro 24h.",
+      "Il Modello non era mai stato aggiornato dopo una riorganizzazione del layout produttivo avvenuta nel 2022.",
+      "L'Organismo di Vigilanza non si era riunito negli ultimi 5 mesi.",
+      "Il Modello era stato valutato positivamente nell'ultimo audit di certificazione ISO 45001 (8 mesi prima)."
+    ],
+    q:"Il Modello ex Art. 30 produce esonero dalla responsabilità penale del DL in questo caso?",
+    correct:1,
+    opts:[
+      "Sì: la responsabilità ricade sull'Organismo di Vigilanza che non ha segnalato le non conformità.",
+      "No: un Modello non aggiornato dopo variazioni organizzative significative e con OdV inattivo non soddisfa i requisiti di efficace attuazione richiesti dall'Art. 30.",
+      "No: l'Art. 30 non produce mai esonero dalla responsabilità penale del DL, indipendentemente dall'efficacia del Modello."
+    ],
+    fb:"L'Art. 30, comma 4 stabilisce che il Modello deve essere 'efficacemente attuato'. Un Modello non aggiornato dopo variazioni del processo produttivo perde la sua efficacia esimente. L'OdV inattivo per 5 mesi è un ulteriore segnale che il sistema di sorveglianza interna aveva cessato di funzionare. In questo caso il Modello non produce esonero."
+  },
+  {
+    title:"Le Azioni Correttive Immediate – Priorità di Intervento",
+    facts:[
+      "L'azienda deve riprendere la produzione nel minor tempo possibile.",
+      "Il Procuratore ha aperto un procedimento per lesioni colpose aggravate.",
+      "I lavoratori del reparto sono scossi dall'evento.",
+      "L'OdV deve essere riconvocato.",
+      "L'ente certificatore ISO ha richiesto un piano di azioni correttive entro 30 giorni."
+    ],
+    q:"Qual è la sequenza di priorità corretta per le azioni immediate del DL?",
+    correct:0,
+    opts:[
+      "Eliminare le vie promiscue o separarle fisicamente, ripristinare il sistema di segnalazione guasti, riconvocare l'OdV, comunicare ai lavoratori.",
+      "Predisporre la documentazione difensiva per il procedimento penale e poi gestire le azioni tecniche.",
+      "Affidarsi all'ente certificatore per il piano correttivo e attenderne le indicazioni prima di agire."
+    ],
+    fb:"La priorità immediata è eliminare pericoli residui (vie promiscue non sicure, sistema di segnalazione non funzionante). La comunicazione trasparente ai lavoratori è fondamentale per non distruggere la fiducia nel sistema di segnalazione. L'OdV deve essere riconvocato immediatamente. La gestione legale è necessaria ma non deve essere la priorità operativa."
+  },
+  {
+    title:"Il Piano di Miglioramento – Verso ISO 45001 Reale",
+    facts:[
+      "L'azienda decide di investire in un piano di miglioramento del SGSL.",
+      "Il budget disponibile è limitato: bisogna scegliere dove intervenire per massimizzare l'impatto.",
+      "Il DL vuole evitare che il sistema rimanga 'sulla carta' come in passato.",
+      "L'RLS ha chiesto di essere coinvolto nella revisione del Modello.",
+      "Il consulente suggerisce di ottenere la ricertificazione il prima possibile per 'chiudere il caso'."
+    ],
+    q:"Quale approccio al piano di miglioramento è più allineato ai principi ISO 45001 e Art. 30?",
+    correct:2,
+    opts:[
+      "Concentrare le risorse sulla documentazione e sulla preparazione della ricertificazione per ripristinare la conformità formale.",
+      "Implementare un sistema di sanzioni interne più severe per garantire il rispetto delle procedure esistenti.",
+      "Coinvolgere i lavoratori e l'RLS nella revisione, rafforzare il sistema di monitoraggio e misurare l'efficacia delle azioni prima di richiedere la ricertificazione."
+    ],
+    fb:"ISO 45001 (clausola 5.4) richiede esplicitamente la partecipazione e consultazione dei lavoratori nel sistema di gestione. La ricertificazione è la conseguenza di un sistema che funziona. Le sanzioni senza miglioramento organizzativo non producono cambiamenti duraturi."
+  }
+];
+
+let cur=0, score=0;
+
+function startGame(){cur=0;score=0;document.getElementById('invScore').textContent='0';loadChap();showPage('gamePage');}
+
+function loadChap(){
+  if(cur>=CHAPTERS.length){endGame();return;}
+  const c=CHAPTERS[cur];
+  document.getElementById('invBadge').textContent='Capitolo '+(cur+1)+'/'+CHAPTERS.length;
+  document.getElementById('invTitle').textContent=c.title;
+  document.getElementById('fbInv').className='fb-inv';
+  document.getElementById('nextInv').className='next-inv';
+
+  let html=CASE_INTRO+'<div>';
+  c.facts.forEach(f=>{html+=`<div class="cf-fact"><span class="cf-bullet">▸</span><span>${f}</span></div>`;});
+  html+='</div>';
+  document.getElementById('caseFile').innerHTML=html;
+
+  document.getElementById('invQ').textContent=c.q;
+  const cont=document.getElementById('invOpts'); cont.innerHTML='';
+  const indexed=c.opts.map((t,i)=>({t,correct:i===c.correct})).sort(()=>Math.random()-.5);
+  indexed.forEach(opt=>{
+    const b=document.createElement('button'); b.className='iopt'; b.textContent=opt.t;
+    b.onclick=()=>pick(opt.correct,b,cont,c.fb,indexed);
+    cont.appendChild(b);
+  });
+}
+
+function pick(correct,btn,cont,fb,indexed){
+  [...cont.querySelectorAll('.iopt')].forEach(b=>b.classList.add('disabled'));
+  btn.classList.add(correct?'correct':'wrong');
+  if(!correct)[...cont.querySelectorAll('.iopt')].forEach(b=>{const o=indexed.find(x=>x.t===b.textContent);if(o&&o.correct)b.classList.add('reveal');});
+  if(correct){score++;document.getElementById('invScore').textContent=score;}
+  const fb2=document.getElementById('fbInv');
+  fb2.innerHTML='<b>'+(correct?'Analisi corretta.':'Analisi non corretta.')+'</b> '+fb;
+  fb2.classList.add('show');
+  document.getElementById('nextInv').classList.add('show');
+}
+
+function nextChap(){cur++;loadChap();}
+function endGame(){document.getElementById('fbScore').textContent='Risposte corrette: '+score+'/'+CHAPTERS.length;showPage('fbPage');}
+function resetGame(){showPage('instrPage');}
+function showPage(id){['instrPage','gamePage','fbPage'].forEach(p=>document.getElementById(p).classList.add('hidden'));document.getElementById(id).classList.remove('hidden');}
+</script>
+</body>
+</html>
